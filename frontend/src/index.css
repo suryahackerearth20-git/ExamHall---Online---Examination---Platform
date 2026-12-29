@@ -1,0 +1,5 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-[#0b1433] text-slate-100;}
+button{@apply rounded-lg bg-indigo-600 px-4 py-2 font-medium disabled:opacity-50;}
+input:not([type=checkbox]):not([type=radio]),textarea{@apply w-full rounded-lg border border-indigo-900 bg-[#111d47] p-2;}
+.box{@apply rounded-xl border border-indigo-900 bg-[#131f4d] p-4 space-y-3;}

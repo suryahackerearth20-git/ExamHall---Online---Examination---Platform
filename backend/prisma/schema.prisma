@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(STUDENT)
+  attempts  Attempt[]
+  createdAt DateTime  @default(now())
+}
+model Exam {
+  id        Int        @id @default(autoincrement())
+  title     String
+  minutes   Int
+  passPct   Int
+  published Boolean    @default(false)
+  questions Question[]
+  attempts  Attempt[]
+  createdAt DateTime   @default(now())
+}
+model Question {
+  id      Int      @id @default(autoincrement())
+  examId  Int
+  exam    Exam     @relation(fields: [examId], references: [id])
+  text    String
+  marks   Int
+  options String[]
+  correct String
+  @@index([examId])
+}
+model Attempt {
+  id       Int       @id @default(autoincrement())
+  userId   Int
+  examId   Int
+  user     User      @relation(fields: [userId], references: [id])
+  exam     Exam      @relation(fields: [examId], references: [id])
+  deadline DateTime
+  doneAt   DateTime?
+  layout   Json
+  answers  Json      @default("{}")
+  score    Int?
+  events   Event[]
+  @@unique([userId, examId])
+}
+model Event {
+  id        Int      @id @default(autoincrement())
+  attemptId Int
+  attempt   Attempt  @relation(fields: [attemptId], references: [id])
+  type      String
+  createdAt DateTime @default(now())
+  @@index([attemptId])
+}
